@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Tonuka & Afrid — Wedding Invitation</title>
 
   <!-- Tailwind CSS -->
@@ -11,12 +14,21 @@
   <!-- GSAP Animation Library -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 
-  <!-- Google Fonts -->
+  <!-- Google Fonts (Montserrat for UI pills + Poiret One only as a last-resort fallback) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&family=Poiret+One&display=swap" rel="stylesheet" />
 
   <style>
+    /* Custom ROYAL font loaded from your GitHub folder */
+    @font-face {
+      font-family: "ROYAL";
+      src: url("ROYAL.ttf") format("truetype");
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       --paper-white: #fdfcfa;
       --paper-ivory: #f6f0e6;
@@ -42,7 +54,7 @@
     }
 
     .font-times { font-family: "Times New Roman", Times, Georgia, serif; }
-    .font-royal { font-family: "ROYAL", "Royal", "Poiret One", "Times New Roman", serif; }
+    .font-royal { font-family: "ROYAL", "Poiret One", "Times New Roman", serif; }
     .font-sans-clean { font-family: "Montserrat", sans-serif; }
 
     /* Mobile-first App Frame */
@@ -238,7 +250,7 @@
   <!-- Cover Overlay + Layered Wedding Paper-Cutout Reveal -->
   <div id="cover-overlay" aria-label="Open Tonuka and Afrid wedding invitation">
 
-    <!-- Paper-Cutout Animated Stage (clean arch, no broken rose images) -->
+    <!-- Paper-Cutout Animated Stage -->
     <div id="cutout-stage">
       <svg id="arch-outer" class="cutout-arch" viewBox="0 0 440 820" preserveAspectRatio="xMidYMid slice">
         <path d="M0,0 H440 V820 H0 Z M52,820 V290 C52,148 130,86 220,56 C310,86 388,148 388,290 V820 Z" fill="#efe5d4" fill-rule="evenodd" />
@@ -277,7 +289,7 @@
     <!-- Cover Page: Monogram attached directly -->
     <div id="cover-center">
       <img
-        src="image_b496c1.png"
+        src="image_b496c1.jpg"
         alt="AT Monogram Logo"
         class="w-[185px] h-[185px] object-contain select-none mb-2"
         style="mix-blend-mode: multiply;"
@@ -506,7 +518,6 @@
         'radial-gradient(circle at 30% 30%, #fff8f5 0%, #f0d5cf 62%, #d4a9a2 100%)'
       ];
 
-      // Dense, realistic shower of 56 3D-tumbling petals
       for (let i = 0; i < 56; i++) {
         const wrap = document.createElement('div');
         wrap.className = 'petal-wrap';
