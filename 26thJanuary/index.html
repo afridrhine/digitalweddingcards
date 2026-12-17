@@ -1,1 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tonuka & Afrid — Wedding Invitation</title>
 
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP Animation Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&family=Poiret+One&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --paper-white: #fdfcfa;
+      --paper-ivory: #f6f0e6;
+      --gold-frame: #8f7a56;
+      --gold-text: #9e8a66;
+      --ink-black: #161412;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, #2d2823 0%, #191613 100%);
+      color: var(--ink-black);
+      font-family: "Times New Roman", Times, Georgia, serif;
+      overflow: hidden;
+    }
+
+    .font-times { font-family: "Times New Roman", Times, Georgia, serif; }
+    .font-royal { font-family: "ROYAL", "Royal", "Poiret One", "Times New Roman", serif; }
+    .font-sans-clean { font-family: "Montserrat", sans-serif; }
+
+    /* Mobile-first App Frame */
+    #app-frame {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--paper-white);
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    #app-frame::-webkit-scrollbar { display: none; }
+    #app-frame { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Subtle cotton-paper grain */
+    .cotton-bg {
+      background-color: var(--paper-white);
+      background-image:
+        radial-gradient(rgba(143, 122, 86, 0.05) 1px, transparent 0),
+        radial-gradient(rgba(143, 122, 86, 0.03) 1px, transparent 0);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+    }
+
+    /* Soft embossed champagne-gold typography */
+    .gold-emboss {
+      color: #9b8764;
+      text-shadow: 1px 1.5px 2px rgba(70, 56, 36, 0.22);
+    }
+
+    /* ============================================================
+       COVER OVERLAY + LAYERED PAPER-CUTOUT REVEAL STAGE
+       ============================================================ */
+    #cover-overlay {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      z-index: 60;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .envelope-door {
+      position: absolute;
+      top: 0;
+      width: 50.5%;
+      height: 100%;
+      background-color: #f4ede1;
+      background-image:
+        radial-gradient(rgba(143, 122, 86, 0.08) 1px, transparent 0),
+        linear-gradient(to bottom, rgba(255,255,255,0.4), transparent 35%, rgba(143,122,86,0.06) 100%);
+      background-size: 22px 22px, 100% 100%;
+      box-shadow: inset 0 0 40px rgba(143, 122, 86, 0.14);
+      z-index: 64;
+    }
+
+    #env-left { left: 0; border-right: 1px solid rgba(143, 122, 86, 0.35); }
+    #env-right { right: 0; border-left: 1px solid rgba(143, 122, 86, 0.35); }
+
+    #cover-center {
+      position: absolute;
+      inset: 0;
+      z-index: 68;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    /* Animated Paper-Cutout Interlude Layer */
+    #cutout-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 61;
+      background: linear-gradient(180deg, #f3ebde 0%, #fdfcfa 55%, #f3ebde 100%);
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .cutout-arch {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 10px 18px rgba(68, 53, 33, 0.16));
+    }
+
+    /* Realistic Floral Corner Images */
+    .floral-cluster {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+      mix-blend-mode: multiply;
+      filter: drop-shadow(0 6px 14px rgba(68, 53, 33, 0.14)) sepia(12%) saturate(92%);
+      will-change: transform, opacity;
+      z-index: 63;
+    }
+
+    /* Realistic 3D Falling Rose Petals */
+    .petal-wrap {
+      position: fixed;
+      pointer-events: none;
+      z-index: 70;
+      perspective: 600px;
+      will-change: transform, opacity;
+    }
+
+    .petal-shape {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 65% 35% 70% 30% / 55% 45% 55% 45%;
+      box-shadow:
+        inset -2px -3px 6px rgba(130, 95, 65, 0.22),
+        0 2px 5px rgba(70, 52, 34, 0.12);
+    }
+
+    /* Page Sections */
+    .invite-section {
+      position: relative;
+      width: 100%;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .photo-frame {
+      position: relative;
+      width: 100%;
+      border: 2px solid var(--gold-frame);
+      background-color: var(--paper-white);
+      padding: 46px 26px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 8px 30px rgba(143, 122, 86, 0.08);
+    }
+
+    .photo-frame::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 0.75px solid rgba(143, 122, 86, 0.3);
+      pointer-events: none;
+    }
+
+    #top-controls {
+      position: fixed;
+      top: 12px;
+      right: max(12px, calc(50% - 208px));
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    #top-controls.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @keyframes softFloat {
+      0%, 100% { transform: translateY(0); opacity: 0.75; }
+      50% { transform: translateY(-3px); opacity: 1; }
+    }
+    .float-hint {
+      animation: softFloat 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Paper Unfold Audio -->
+  <audio id="open-audio" preload="auto">
+    <source src="makigai_maimai-paper-245786.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Realistic Dropping Petals Layer -->
+  <div id="petals-layer" aria-hidden="true"></div>
+
+  <!-- Clean Replay Pill -->
+  <div id="top-controls">
+    <button
+      id="replay-btn"
+      class="font-sans-clean text-[9.5px] tracking-[0.2em] uppercase px-3.5 py-1.5 rounded-full border border-[#8f7a56]/55 bg-[#fdfcfa]/92 text-[#7a6646] shadow-sm backdrop-blur-sm hover:bg-[#f4ede1] transition"
+    >
+      Replay
+    </button>
+  </div>
+
+  <!-- Cover Overlay + Layered Wedding Paper-Cutout Reveal -->
+  <div id="cover-overlay" aria-label="Open Tonuka and Afrid wedding invitation">
+
+    <!-- Paper-Cutout Animated Stage with Real Floral Images -->
+    <div id="cutout-stage">
+      <svg id="arch-outer" class="cutout-arch" viewBox="0 0 440 820" preserveAspectRatio="xMidYMid slice">
+        <path d="M0,0 H440 V820 H0 Z M52,820 V290 C52,148 130,86 220,56 C310,86 388,148 388,290 V820 Z" fill="#efe5d4" fill-rule="evenodd" />
+      </svg>
+
+      <svg id="arch-mid" class="cutout-arch" viewBox="0 0 440 820" preserveAspectRatio="xMidYMid slice">
+        <path d="M0,0 H440 V820 H0 Z M78,820 V305 C78,176 144,118 220,92 C296,118 362,176 362,305 V820 Z" fill="#f7f1e6" fill-rule="evenodd" />
+        <path d="M78,820 V305 C78,176 144,118 220,92 C296,118 362,176 362,305 V820" fill="none" stroke="#b9a47e" stroke-width="1.5" />
+      </svg>
+
+      <!-- Real Online Floral Clusters (4 Corners for lush fullness) -->
+      <img
+        id="flower-tl"
+        class="floral-cluster"
+        src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Rosa_canina_Redout%C3%A9.jpg/480px-Rosa_canina_Redout%C3%A9.jpg"
+        alt="Botanical rose illustration"
+        style="top:-26px; left:-32px; width:190px; transform: rotate(135deg);"
+      />
+      <img
+        id="flower-tr"
+        class="floral-cluster"
+        src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Rosa_centifolia_Redout%C3%A9.jpg/480px-Rosa_centifolia_Redout%C3%A9.jpg"
+        alt="Botanical rose illustration"
+        style="top:-22px; right:-36px; width:195px; transform: scaleX(-1) rotate(130deg);"
+      />
+      <img
+        id="flower-bl"
+        class="floral-cluster"
+        src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Rosa_centifolia_Redout%C3%A9.jpg/480px-Rosa_centifolia_Redout%C3%A9.jpg"
+        alt="Botanical rose illustration"
+        style="bottom:-24px; left:-36px; width:210px; transform: rotate(-18deg);"
+      />
+      <img
+        id="flower-br"
+        class="floral-cluster"
+        src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Rosa_canina_Redout%C3%A9.jpg/480px-Rosa_canina_Redout%C3%A9.jpg"
+        alt="Botanical rose illustration"
+        style="bottom:-28px; right:-32px; width:205px; transform: scaleX(-1) rotate(-14deg);"
+      />
+
+      <!-- Landing Interlude (verified Bismillah SVG + names safely inside arch) -->
+      <div id="cutout-text" class="absolute inset-0 z-[65] flex flex-col items-center justify-center text-center px-12">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/2/27/Basmala.svg"
+          alt="Bismillahir Rahmanir Rahim"
+          class="w-[180px] h-auto mb-2 mx-auto select-none"
+          style="filter: brightness(0) saturate(100%) invert(58%) sepia(14%) saturate(828%) hue-rotate(4deg) brightness(91%) contrast(86%);"
+        />
+        <div class="w-14 h-[1px] bg-[#b5a17d] my-2.5"></div>
+        <p class="font-times text-[10px] tracking-[0.28em] text-[#8f7a56] uppercase">
+          Save the Date
+        </p>
+        <p class="font-royal gold-emboss text-[34px] sm:text-[38px] leading-[1.15] mt-2 max-w-[230px]">
+          Tonuka &amp; Afrid
+        </p>
+        <p class="font-times text-[12px] tracking-[0.2em] text-[#6d5d44] mt-2.5 uppercase">
+          26 • January • 2027
+        </p>
+      </div>
+    </div>
+
+    <!-- Envelope Doors -->
+    <div id="env-left" class="envelope-door"></div>
+    <div id="env-right" class="envelope-door"></div>
+
+    <!-- Cover Page: Monogram attached directly -->
+    <div id="cover-center">
+      <img
+        src="image_b496c1.png"
+        alt="AT Monogram Logo"
+        class="w-[185px] h-[185px] object-contain select-none mb-2"
+        style="mix-blend-mode: multiply;"
+      />
+      <p class="font-times text-[11px] tracking-[0.3em] uppercase text-[#7a6646]">
+        Wedding Invitation
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Scrollable Content -->
+  <main id="app-frame" class="cotton-bg">
+
+    <!-- PAGE 1: FORMAL WEDDING CARD -->
+    <section id="page-card" class="invite-section">
+      <div class="photo-frame">
+
+        <!-- Bismillah Calligraphy (verified Wikimedia SVG) -->
+        <div class="reveal-item w-full mb-9 flex justify-center">
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/2/27/Basmala.svg"
+            alt="Bismillahir Rahmanir Rahim"
+            class="w-[215px] sm:w-[235px] h-auto select-none"
+            style="filter: brightness(0) saturate(100%) invert(58%) sepia(14%) saturate(828%) hue-rotate(4deg) brightness(91%) contrast(86%) drop-shadow(1px 1.5px 2px rgba(70, 56, 36, 0.22));"
+          />
+        </div>
+
+        <!-- Bride's Parents (Hosts) -->
+        <div class="reveal-item w-full mb-10">
+          <h2 class="font-times text-[19px] sm:text-[21px] font-normal tracking-[0.03em] text-[#161412] leading-snug">
+            M. A . KADER &amp; SALEHA AKTER
+          </h2>
+          <p class="font-times text-[10.5px] sm:text-[11.5px] tracking-[0.02em] text-[#2a2621] leading-relaxed mt-2.5 uppercase">
+            Requests the honor of your presence and blessings to<br />
+            celebrate the wedding ceremony of their youngest daughter
+          </p>
+        </div>
+
+        <!-- Couple Names (ROYAL font, staggered layout) -->
+        <div class="reveal-item w-full max-w-[330px] mx-auto my-2 mb-12 text-left">
+          <p class="font-times gold-emboss text-[18px] tracking-[0.03em] uppercase pl-1 -mb-3">
+            SUMIYA KADER
+          </p>
+          <h1 class="font-royal gold-emboss text-[84px] sm:text-[92px] leading-[0.95] tracking-[0.01em] pl-0">
+            Tonuka
+          </h1>
+
+          <div class="flex items-center justify-end gap-4 pr-1 -mt-2">
+            <span class="font-royal gold-emboss text-[62px] leading-none italic">&amp;</span>
+            <div class="text-right">
+              <h1 class="font-royal gold-emboss text-[76px] sm:text-[82px] leading-[0.95] tracking-[0.01em]">
+                Afrid
+              </h1>
+              <p class="font-times gold-emboss text-[16px] tracking-[0.04em] uppercase mt-0.5">
+                RHINE PROCCHAD
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Groom's Parents -->
+        <div class="reveal-item w-full mb-11">
+          <p class="font-times text-[12.5px] tracking-[0.1em] text-[#2a2621] uppercase mb-2.5">
+            THE SON OF
+          </p>
+          <p class="font-times text-[16px] sm:text-[17.5px] font-normal tracking-[0.02em] text-[#161412] leading-snug">
+            DR. PROF. A.T.M MOAZZEM HOSSAIN
+          </p>
+          <p class="font-times text-[17px] text-[#161412] my-1">&amp;</p>
+          <p class="font-times text-[16.5px] sm:text-[17.5px] font-normal tracking-[0.04em] text-[#161412]">
+            AFIA JAHAN
+          </p>
+        </div>
+
+        <!-- Date & Time -->
+        <div class="reveal-item w-full mb-10">
+          <p class="font-times gold-emboss text-[22px] sm:text-[24px] font-bold tracking-[0.02em] uppercase leading-tight">
+            TUESDAY 26<sup class="text-[13px] lowercase">th</sup> JANUARY 2027
+          </p>
+          <p class="font-times text-[14.5px] sm:text-[15.5px] tracking-[0.02em] text-[#1f1c18] mt-2 uppercase">
+            7:00 PM AT THE EVENING, LEVEL-9
+          </p>
+        </div>
+
+        <!-- Venue -->
+        <div class="reveal-item w-full mb-11">
+          <p class="font-times text-[20px] sm:text-[22px] font-normal tracking-[0.03em] text-[#161412] uppercase leading-snug">
+            ELITE CONVENTION HALL
+          </p>
+          <p class="font-times text-[11px] sm:text-[12px] tracking-[0.03em] text-[#2f2b26] mt-1 uppercase">
+            76 BIR UTTAM MIR SHAWKAT SARAK HATIRJHEEL
+          </p>
+        </div>
+
+        <!-- RSVP -->
+        <div class="reveal-item w-full pt-2">
+          <p class="font-times text-[13px] tracking-[0.03em] text-[#1f1c18]">
+            RSVP:
+            <a href="tel:+8801711455476" class="hover:text-[#8f7a56] underline-offset-2 hover:underline">+8801711455476</a>
+            &nbsp;&nbsp;
+            <a href="tel:+8801670150032" class="hover:text-[#8f7a56] underline-offset-2 hover:underline">+8801670150032</a>
+          </p>
+        </div>
+
+        <!-- Scroll Cue to Details -->
+        <div class="reveal-item mt-9 pt-2">
+          <a href="#page-details" class="inline-flex flex-col items-center gap-1 text-[#8f7a56] hover:opacity-75 transition">
+            <span class="font-sans-clean text-[9px] tracking-[0.24em] uppercase">
+              Countdown &amp; Venue Map
+            </span>
+            <svg class="w-4 h-4 float-hint" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+            </svg>
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PAGE 2: COUNTDOWN, MAP & SAVE TO CALENDAR -->
+    <section id="page-details" class="invite-section pt-0 pb-8">
+      <div class="photo-frame py-10 px-5">
+
+        <a href="#page-card" class="inline-flex items-center gap-1.5 font-sans-clean text-[9.5px] tracking-[0.22em] uppercase text-[#8f7a56] hover:opacity-75 transition mb-6">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+          </svg>
+          Back to Invitation
+        </a>
+
+        <!-- Countdown -->
+        <p class="font-times text-[11px] tracking-[0.24em] text-[#8f7a56] uppercase mb-1">
+          Counting Down To
+        </p>
+        <h2 class="font-royal gold-emboss text-[44px] leading-tight mb-5">
+          The Wedding Day
+        </h2>
+
+        <div class="grid grid-cols-4 gap-2.5 w-full max-w-[330px] mx-auto mb-9">
+          <div class="border border-[#b9a47e]/60 bg-[#f9f4eb] rounded-md py-3.5 px-1">
+            <div id="cd-days" class="font-times gold-emboss text-[24px] font-bold leading-none">--</div>
+            <div class="font-sans-clean text-[8px] tracking-[0.18em] text-[#6d5d44] uppercase mt-1.5">Days</div>
+          </div>
+          <div class="border border-[#b9a47e]/60 bg-[#f9f4eb] rounded-md py-3.5 px-1">
+            <div id="cd-hours" class="font-times gold-emboss text-[24px] font-bold leading-none">--</div>
+            <div class="font-sans-clean text-[8px] tracking-[0.18em] text-[#6d5d44] uppercase mt-1.5">Hours</div>
+          </div>
+          <div class="border border-[#b9a47e]/60 bg-[#f9f4eb] rounded-md py-3.5 px-1">
+            <div id="cd-mins" class="font-times gold-emboss text-[24px] font-bold leading-none">--</div>
+            <div class="font-sans-clean text-[8px] tracking-[0.18em] text-[#6d5d44] uppercase mt-1.5">Mins</div>
+          </div>
+          <div class="border border-[#b9a47e]/60 bg-[#f9f4eb] rounded-md py-3.5 px-1">
+            <div id="cd-secs" class="font-times gold-emboss text-[24px] font-bold leading-none">--</div>
+            <div class="font-sans-clean text-[8px] tracking-[0.18em] text-[#6d5d44] uppercase mt-1.5">Secs</div>
+          </div>
+        </div>
+
+        <!-- Venue Map -->
+        <p class="font-times text-[17px] font-normal tracking-[0.05em] text-[#161412] uppercase">
+          ELITE CONVENTION HALL
+        </p>
+        <p class="font-times text-[11px] tracking-[0.04em] text-[#4c463d] mt-1 mb-4 uppercase">
+          Level-9, 76 Bir Uttam Mir Shawkat Sarak, Hatirjheel
+        </p>
+
+        <div class="w-full h-[230px] rounded-md overflow-hidden border border-[#8f7a56]/55 shadow-inner bg-[#f4ede1]">
+          <iframe
+            title="Elite Convention Hall Map"
+            src="https://maps.google.com/maps?q=Elite%20Convention%20Hall%2C%2076%20Bir%20Uttam%20Mir%20Shawkat%20Sarak%2C%20Hatirjheel%2C%20Dhaka&t=&z=15&ie=UTF8&iwloc=&output=embed"
+            width="100%"
+            height="100%"
+            style="border:0;"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+
+        <div class="flex flex-col gap-3 mt-6 w-full max-w-[290px] mx-auto">
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=Elite+Convention+Hall+76+Bir+Uttam+Mir+Shawkat+Sarak+Hatirjheel+Dhaka"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-sans-clean text-[10px] tracking-[0.2em] uppercase py-3 px-4 rounded-full bg-[#8f7a56] text-[#fdfcfa] font-medium shadow-sm hover:bg-[#756243] transition"
+          >
+            Open in Google Maps
+          </a>
+          <button
+            id="save-calendar-btn"
+            class="font-sans-clean text-[10px] tracking-[0.2em] uppercase py-3 px-4 rounded-full border border-[#8f7a56] text-[#7a6646] font-medium hover:bg-[#f4ede1] transition"
+          >
+            Save to Calendar (.ICS)
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const coverOverlay = document.getElementById('cover-overlay');
+    const envLeft = document.getElementById('env-left');
+    const envRight = document.getElementById('env-right');
+    const coverCenter = document.getElementById('cover-center');
+    const cutoutStage = document.getElementById('cutout-stage');
+    const archOuter = document.getElementById('arch-outer');
+    const archMid = document.getElementById('arch-mid');
+    const flowers = [
+      document.getElementById('flower-tl'),
+      document.getElementById('flower-tr'),
+      document.getElementById('flower-bl'),
+      document.getElementById('flower-br')
+    ];
+    const cutoutText = document.getElementById('cutout-text');
+    const topControls = document.getElementById('top-controls');
+    const replayBtn = document.getElementById('replay-btn');
+    const openAudio = document.getElementById('open-audio');
+    const appFrame = document.getElementById('app-frame');
+    const petalsLayer = document.getElementById('petals-layer');
+    let isOpened = false;
+
+    gsap.set('.reveal-item', { opacity: 0, y: 18 });
+    gsap.set(flowers, { opacity: 0, scale: 0.88 });
+    gsap.set(cutoutText, { opacity: 0, scale: 0.94 });
+
+    function launchPetals() {
+      petalsLayer.innerHTML = '';
+      const gradients = [
+        'radial-gradient(circle at 30% 30%, #fffdf9 0%, #f5e5d8 58%, #e4c6ba 100%)',
+        'radial-gradient(circle at 35% 25%, #fff9f2 0%, #f2dfd2 60%, #d9b8aa 100%)',
+        'radial-gradient(circle at 30% 30%, #ffffff 0%, #f7efe2 65%, #e5d2b7 100%)',
+        'radial-gradient(circle at 30% 30%, #fff8f5 0%, #f0d5cf 62%, #d4a9a2 100%)'
+      ];
+
+      // Dense, realistic shower of 56 3D-tumbling petals
+      for (let i = 0; i < 56; i++) {
+        const wrap = document.createElement('div');
+        wrap.className = 'petal-wrap';
+        const w = 10 + Math.random() * 14;
+        const h = w * (1.15 + Math.random() * 0.45);
+        wrap.style.width = `${w}px`;
+        wrap.style.height = `${h}px`;
+        wrap.style.left = `${Math.random() * 100}%`;
+        wrap.style.top = `${-30 - Math.random() * 140}px`;
+
+        const shape = document.createElement('span');
+        shape.className = 'petal-shape';
+        shape.style.background = gradients[i % gradients.length];
+        wrap.appendChild(shape);
+        petalsLayer.appendChild(wrap);
+
+        const duration = 3.8 + Math.random() * 3.2;
+        const driftX = (Math.random() - 0.5) * 200;
+
+        gsap.to(wrap, {
+          y: window.innerHeight + 160,
+          x: driftX,
+          opacity: 0.92,
+          duration: duration,
+          delay: 0.05 + Math.random() * 2.2,
+          ease: 'sine.inOut',
+          onComplete: () => { wrap.remove(); }
+        });
+
+        gsap.to(shape, {
+          rotationX: (Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 360),
+          rotationY: (Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 360),
+          rotationZ: (Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 240),
+          duration: duration,
+          delay: 0.05 + Math.random() * 2.2,
+          ease: 'none'
+        });
+      }
+    }
+
+    function openInvitation() {
+      if (isOpened) return;
+      isOpened = true;
+
+      if (openAudio) {
+        openAudio.currentTime = 0;
+        openAudio.play().catch(() => {});
+      }
+
+      launchPetals();
+
+      const tl = gsap.timeline();
+
+      tl.to(coverCenter, {
+        opacity: 0,
+        scale: 0.92,
+        duration: 0.4,
+        ease: 'power2.in'
+      })
+      .set(cutoutStage, { opacity: 1 })
+      .to(envLeft, {
+        xPercent: -102,
+        duration: 1.15,
+        ease: 'power3.inOut'
+      }, '-=0.05')
+      .to(envRight, {
+        xPercent: 102,
+        duration: 1.15,
+        ease: 'power3.inOut'
+      }, '<')
+      .to(flowers, {
+        opacity: 0.94,
+        scale: 1,
+        duration: 1.0,
+        stagger: 0.08,
+        ease: 'power2.out'
+      }, '-=0.7')
+      .to(cutoutText, {
+        opacity: 1,
+        scale: 1,
+        duration: 0.85,
+        ease: 'power2.out'
+      }, '-=0.75')
+      .to({}, { duration: 1.8 })
+      .to(cutoutText, {
+        opacity: 0,
+        scale: 1.05,
+        duration: 0.45,
+        ease: 'power2.in'
+      })
+      .to([archOuter, archMid], {
+        scale: 1.28,
+        opacity: 0,
+        duration: 0.95,
+        ease: 'power3.inOut'
+      }, '-=0.2')
+      .to(flowers, {
+        opacity: 0,
+        scale: 1.08,
+        duration: 0.7,
+        ease: 'power2.out'
+      }, '<')
+      .to(cutoutStage, {
+        opacity: 0,
+        duration: 0.45,
+        ease: 'power2.out'
+      }, '-=0.45')
+      .set(coverOverlay, { display: 'none' })
+      .to('.reveal-item', {
+        opacity: 1,
+        y: 0,
+        duration: 0.85,
+        stagger: 0.1,
+        ease: 'power2.out'
+      }, '-=0.35')
+      .add(() => {
+        topControls.classList.add('visible');
+      }, '-=0.3');
+    }
+
+    coverOverlay.addEventListener('click', openInvitation);
+
+    replayBtn.addEventListener('click', () => {
+      appFrame.scrollTo({ top: 0, behavior: 'auto' });
+      topControls.classList.remove('visible');
+      gsap.set(coverOverlay, { display: 'flex' });
+      gsap.set([envLeft, envRight], { xPercent: 0 });
+      gsap.set(coverCenter, { opacity: 1, scale: 1 });
+      gsap.set(cutoutStage, { opacity: 0 });
+      gsap.set([archOuter, archMid], { scale: 1, opacity: 1 });
+      gsap.set(flowers, { opacity: 0, scale: 0.88 });
+      gsap.set(cutoutText, { opacity: 0, scale: 0.94 });
+      gsap.set('.reveal-item', { opacity: 0, y: 18 });
+      isOpened = false;
+    });
+
+    // Live Countdown: Tuesday, January 26, 2027 at 7:00 PM Dhaka (GMT+6)
+    const targetTime = new Date('2027-01-26T19:00:00+06:00').getTime();
+    function updateCountdown() {
+      const diff = Math.max(0, targetTime - Date.now());
+      document.getElementById('cd-days').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Save to Calendar (.ICS)
+    document.getElementById('save-calendar-btn').addEventListener('click', () => {
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Tonuka & Afrid//Wedding Invitation//EN',
+        'BEGIN:VEVENT',
+        'UID:tonuka-afrid-wedding-2027@wedding',
+        'DTSTAMP:20261218T000000Z',
+        'DTSTART:20270126T130000Z',
+        'DTEND:20270126T170000Z',
+        'SUMMARY:Wedding Ceremony of Sumiya Kader Tonuka & Afrid Rhine Procchad',
+        'DESCRIPTION:Hosted by M. A. Kader & Saleha Akter. RSVP: +8801711455476 / +8801670150032',
+        'LOCATION:Elite Convention Hall, Level-9, 76 Bir Uttam Mir Shawkat Sarak, Hatirjheel, Dhaka',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Tonuka-and-Afrid-Wedding.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
